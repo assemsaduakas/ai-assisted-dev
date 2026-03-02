@@ -1,72 +1,73 @@
-
 # Orders Management REST API
 
 A comprehensive REST API for managing orders with pagination, filtering, and full CRUD operations. Built with Spring Boot 3.2, Java 17, and modern Java technologies.
 
 ## Features
 
-✅ **Complete CRUD Operations** - Create, Read, Update, Delete orders  
-✅ **Pagination Support** - Efficient data retrieval with configurable page sizes  
-✅ **Advanced Filtering** - Filter by customer name, status, amount range, date range  
-✅ **Order Status Management** - Track orders through multiple states  
-✅ **Order Items Management** - Handle multiple items per order  
-✅ **Comprehensive Error Handling** - Custom exceptions and global error handling  
-✅ **Input Validation** - Bean validation with detailed error messages  
-✅ **API Documentation** - Swagger/OpenAPI 3.0 integration  
-✅ **Logging** - Detailed logging with SLF4J  
-✅ **Database Agnostic** - H2 for development, MySQL-ready for production  
+- **Complete CRUD Operations** - Create, Read, Update, Delete orders
+- **Pagination with Offset** - 1-indexed pages, configurable limit (max 100), offset in every response
+- **Advanced Filtering** - Filter by status, amount range, date range on the main listing endpoint
+- **Sort Field Whitelist** - Only valid entity fields accepted; injection attempts rejected with 400
+- **Order Status Management** - Track orders through multiple states
+- **Order Items Management** - Handle multiple items per order
+- **Comprehensive Error Handling** - Typed exception handlers for 400/404/409/500
+- **Input Validation** - Bean validation + range/bound guards with clear error messages
+- **API Documentation** - Swagger/OpenAPI 3.0 integration
+- **Logging** - Structured logging with SLF4J
+- **Database Agnostic** - H2 for development, MySQL-ready for production with DB indexes
 
 ## Technology Stack
 
-- **Framework**: Spring Boot 3.2.0
-- **Language**: Java 17
-- **Database**: H2 (Dev), MySQL (Prod)
-- **ORM**: JPA/Hibernate
-- **Build Tool**: Maven
-- **Mapping**: MapStruct
-- **Validation**: Bean Validation (Jakarta)
-- **Documentation**: Springdoc OpenAPI (Swagger UI)
-- **Logging**: SLF4J with Logback
-- **Testing**: JUnit 5, REST Assured
+| Layer | Technology |
+|---|---|
+| Framework | Spring Boot 3.2.0 |
+| Language | Java 17 |
+| Database | H2 (Dev) / MySQL 8 (Prod) |
+| ORM | JPA / Hibernate |
+| Build | Maven |
+| Mapping | MapStruct 1.5.5 |
+| Validation | Jakarta Bean Validation |
+| Documentation | Springdoc OpenAPI (Swagger UI) |
+| Logging | SLF4J + Logback |
+| Testing | JUnit 5, Mockito, MockMvc |
 
 ## Project Structure
 
 ```
 orders-api/
 ├── src/main/java/com/epam/orders/
-│   ├── OrdersApiApplication.java          # Main Spring Boot application
+│   ├── OrdersApiApplication.java
 │   ├── controller/
-│   │   └── OrderController.java            # REST endpoints
+│   │   └── OrderController.java
 │   ├── service/
-│   │   ├── OrderService.java               # Service interface
-│   │   └── impl/
-│   │       └── OrderServiceImpl.java        # Service implementation
+│   │   ├── OrderService.java
+│   │   └── impl/OrderServiceImpl.java
 │   ├── repository/
-│   │   ├── OrderRepository.java            # JPA repository for orders
-│   │   └── OrderItemRepository.java        # JPA repository for order items
+│   │   ├── OrderRepository.java
+│   │   └── OrderItemRepository.java
 │   ├── entity/
-│   │   ├── Order.java                      # Order entity
-│   │   ├── OrderItem.java                  # OrderItem entity
-│   │   └── OrderStatus.java                # Order status enum
+│   │   ├── Order.java                  # Indexed on status, createdAt, totalAmount
+│   │   ├── OrderItem.java
+│   │   └── OrderStatus.java
 │   ├── dto/
-│   │   ├── OrderDTO.java                   # Order DTO
-│   │   ├── OrderItemDTO.java               # OrderItem DTO
-│   │   ├── PageResponseDTO.java            # Pagination response wrapper
-│   │   └── ErrorResponseDTO.java           # Error response DTO
+│   │   ├── OrderDTO.java
+│   │   ├── OrderItemDTO.java
+│   │   ├── PageResponseDTO.java        # Includes offset field
+│   │   └── ErrorResponseDTO.java
 │   ├── mapper/
-│   │   └── OrderMapper.java                # MapStruct mapper
+│   │   └── OrderMapper.java
 │   ├── filter/
-│   │   └── OrderFilter.java                # Filter criteria object
+│   │   └── OrderFilter.java
 │   ├── exception/
-│   │   ├── GlobalExceptionHandler.java     # Global exception handler
-│   │   ├── OrderNotFoundException.java     # Order not found exception
-│   │   └── DuplicateOrderException.java    # Duplicate order exception
+│   │   ├── GlobalExceptionHandler.java
+│   │   ├── OrderNotFoundException.java
+│   │   └── DuplicateOrderException.java
 │   └── config/
-│       └── DataInitializationConfig.java   # Sample data initialization
+│       └── DataInitializationConfig.java
 ├── src/main/resources/
-│   ├── application.properties               # Dev configuration
-│   └── application-prod.properties          # Prod configuration
-└── pom.xml                                   # Maven configuration
+│   ├── application.properties          # Dev configuration (H2)
+│   └── application-prod.properties     # Prod configuration (MySQL)
+└── pom.xml
 ```
 
 ## Getting Started
@@ -74,43 +75,52 @@ orders-api/
 ### Prerequisites
 
 - Java 17 or higher
-- Maven 3.8.0 or higher
-- MySQL 8.0+ (for production)
+- Maven 3.8+
+- MySQL 8.0+ (production only)
 
-### Installation
+### Run (Development)
 
-1. **Clone the repository**
-   ```bash
-   cd /Users/cmaster/Desktop/Asseka/epam/orders-api
-   ```
-
-2. **Build the project**
-   ```bash
-   mvn clean install
-   ```
-
-3. **Run the application**
-   ```bash
-   mvn spring-boot:run
-   ```
+```bash
+mvn spring-boot:run
+```
 
 The API will be available at `http://localhost:8080`
 
-### Access API Documentation
+### Run (Production)
 
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
-- **OpenAPI JSON**: http://localhost:8080/api/v1/api-docs
-- **H2 Console**: http://localhost:8080/h2-console
+```bash
+export SPRING_PROFILES_ACTIVE=prod
+export DB_PASSWORD=<your_password>
+mvn spring-boot:run
+```
+
+### Build & Test
+
+```bash
+mvn clean install       # build + run 80 tests
+mvn test                # tests only
+```
+
+### Access
+
+| URL | Description |
+|---|---|
+| http://localhost:8080/swagger-ui.html | Swagger UI |
+| http://localhost:8080/api/v1/api-docs | OpenAPI JSON |
+| http://localhost:8080/h2-console | H2 Console (dev only) |
+
+---
 
 ## API Endpoints
 
-### Order Management
+### Create Order
 
-#### Create Order
 ```http
 POST /api/v1/orders
 Content-Type: application/json
+```
 
+```json
 {
   "orderNumber": "ORD-005",
   "customerName": "Alice Williams",
@@ -131,417 +141,414 @@ Content-Type: application/json
 ```
 
 **Response**: `201 Created`
-```json
-{
-  "id": 5,
-  "orderNumber": "ORD-005",
-  "customerName": "Alice Williams",
-  "customerEmail": "alice@example.com",
-  "customerPhone": "+1-555-0105",
-  "totalAmount": 250.75,
-  "status": "PENDING",
-  "description": "Sample order",
-  "items": [...],
-  "createdAt": "2024-02-19T10:30:45",
-  "updatedAt": "2024-02-19T10:30:45",
-  "completedAt": null
-}
-```
 
-#### Get Order by ID
+---
+
+### Get Order by ID
+
 ```http
 GET /api/v1/orders/{id}
 ```
 
-#### Get Order by Order Number
+---
+
+### Get Order by Order Number
+
 ```http
 GET /api/v1/orders/number/{orderNumber}
 ```
 
-#### Get All Orders (Paginated)
+---
+
+### Get All Orders (Paginated + Filtered)
+
 ```http
-GET /api/v1/orders?page=0&size=10&sortBy=createdAt&sortDirection=DESC
+GET /api/v1/orders
 ```
 
 **Query Parameters**:
-- `page`: Page number (0-indexed, default: 0)
-- `size`: Number of records per page (default: 10)
-- `sortBy`: Field to sort by (default: createdAt)
-- `sortDirection`: Sort direction - ASC or DESC (default: DESC)
+
+| Parameter | Type | Default | Constraints | Description |
+|---|---|---|---|---|
+| `page` | int | `1` | ≥ 1 | Page number (**1-indexed**) |
+| `limit` | int | `10` | 1–100 | Records per page |
+| `sortBy` | string | `createdAt` | see whitelist | Field to sort by |
+| `sortDirection` | string | `DESC` | `ASC` or `DESC` | Sort direction |
+| `status` | enum | — | see values | Filter by order status |
+| `startDate` | ISO datetime | — | ≤ endDate | Orders created on or after |
+| `endDate` | ISO datetime | — | ≥ startDate | Orders created on or before |
+| `minAmount` | decimal | — | ≤ maxAmount | Minimum total amount |
+| `maxAmount` | decimal | — | ≥ minAmount | Maximum total amount |
+
+**Allowed `sortBy` values**: `id`, `orderNumber`, `customerName`, `customerEmail`, `totalAmount`, `status`, `createdAt`, `updatedAt`, `completedAt`
 
 **Response**: `200 OK`
+
 ```json
 {
   "content": [...],
   "pageNumber": 0,
   "pageSize": 10,
-  "totalElements": 4,
-  "totalPages": 1,
-  "isLastPage": true,
-  "isFirstPage": true,
-  "hasNextPage": false,
+  "offset": 0,
+  "totalElements": 42,
+  "totalPages": 5,
+  "firstPage": true,
+  "lastPage": false,
+  "hasNextPage": true,
   "hasPreviousPage": false
 }
 ```
 
-#### Search & Filter Orders
-```http
-GET /api/v1/orders/search?customerName=John&status=DELIVERED&minAmount=100&maxAmount=500&page=0&size=10
+> **Note**: `pageNumber` in the response is 0-indexed (Spring Data internal). `offset` is calculated as `(page - 1) * limit`.
+
+**Examples**:
+
+```bash
+# First page, default limit
+GET /api/v1/orders
+
+# Page 3 with limit 5 → offset=10
+GET /api/v1/orders?page=3&limit=5
+
+# Filter by status
+GET /api/v1/orders?status=PENDING
+
+# Filter by amount range
+GET /api/v1/orders?minAmount=50&maxAmount=300
+
+# Filter by date range
+GET /api/v1/orders?startDate=2025-01-01T00:00:00&endDate=2025-12-31T23:59:59
+
+# Combined filters with custom sort
+GET /api/v1/orders?status=DELIVERED&minAmount=100&page=2&limit=5&sortBy=totalAmount&sortDirection=ASC
 ```
 
-**Query Parameters**:
-- `customerName`: Filter by customer name (partial match)
-- `status`: Filter by order status (PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED, RETURNED)
-- `minAmount`: Minimum order amount
-- `maxAmount`: Maximum order amount
-- `startDate`: Start date for order creation (ISO 8601 format)
-- `endDate`: End date for order creation (ISO 8601 format)
-- `page`: Page number (0-indexed, default: 0)
-- `size`: Number of records per page (default: 10)
-- `sortBy`: Field to sort by (default: createdAt)
-- `sortDirection`: Sort direction - ASC or DESC (default: DESC)
+---
 
-#### Update Order
+### Search & Filter Orders (Legacy)
+
+```http
+GET /api/v1/orders/search
+```
+
+Additional parameter not in the main endpoint:
+
+| Parameter | Description |
+|---|---|
+| `customerName` | Partial name match (case-insensitive) |
+
+All other parameters match `GET /api/v1/orders` except `page` is **0-indexed** and uses `size` instead of `limit`.
+
+---
+
+### Update Order
+
 ```http
 PUT /api/v1/orders/{id}
 Content-Type: application/json
-
-{
-  "orderNumber": "ORD-005-UPDATED",
-  "customerName": "Alice Williams Updated",
-  "customerEmail": "alice.updated@example.com",
-  "customerPhone": "+1-555-0105",
-  "totalAmount": 300.00,
-  "status": "CONFIRMED",
-  "description": "Updated order description"
-}
 ```
 
 **Response**: `200 OK`
 
-#### Update Order Status
+---
+
+### Update Order Status
+
 ```http
 PATCH /api/v1/orders/{id}/status?status=DELIVERED
 ```
 
-**Status Values**: 
-- `PENDING`
-- `CONFIRMED`
-- `PROCESSING`
-- `SHIPPED`
-- `DELIVERED`
-- `CANCELLED`
-- `RETURNED`
+**Status values**: `PENDING`, `CONFIRMED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `RETURNED`
 
-#### Delete Order
+Setting status to `DELIVERED` automatically records the `completedAt` timestamp.
+
+---
+
+### Delete Order
+
 ```http
 DELETE /api/v1/orders/{id}
 ```
 
 **Response**: `204 No Content`
 
-## Filtering Examples
-
-### Filter by Customer Name
-```
-GET /api/v1/orders/search?customerName=John&page=0&size=10
-```
-
-### Filter by Status
-```
-GET /api/v1/orders/search?status=DELIVERED&page=0&size=10
-```
-
-### Filter by Amount Range
-```
-GET /api/v1/orders/search?minAmount=100&maxAmount=500&page=0&size=10
-```
-
-### Filter by Date Range
-```
-GET /api/v1/orders/search?startDate=2024-01-01T00:00:00&endDate=2024-02-19T23:59:59&page=0&size=10
-```
-
-### Combine Multiple Filters
-```
-GET /api/v1/orders/search?customerName=John&status=SHIPPED&minAmount=100&maxAmount=500&page=0&size=20&sortBy=createdAt&sortDirection=ASC
-```
+---
 
 ## Order Status Workflow
 
 ```
 PENDING → CONFIRMED → PROCESSING → SHIPPED → DELIVERED
-                                  ↓
-                              CANCELLED
-                                  ↓
-                               RETURNED
+                                            ↘
+                                          CANCELLED → RETURNED
 ```
+
+---
 
 ## Error Handling
 
-The API returns standardized error responses:
+All errors return a consistent JSON structure:
 
 ```json
 {
-  "timestamp": "2024-02-19T10:30:45",
-  "status": 404,
-  "error": "NOT_FOUND",
-  "message": "Order not found with id: 999",
-  "path": "/api/v1/orders/999",
-  "traceId": null
+  "timestamp": "2025-03-02T16:51:02",
+  "status": 400,
+  "error": "BAD_REQUEST",
+  "message": "minAmount must not be greater than maxAmount",
+  "path": "/api/v1/orders"
 }
 ```
 
 ### HTTP Status Codes
 
-| Code | Description |
-|------|-------------|
-| 200 | OK - Request successful |
-| 201 | Created - Resource created successfully |
-| 204 | No Content - Resource deleted successfully |
-| 400 | Bad Request - Invalid input or validation error |
-| 404 | Not Found - Order not found |
-| 409 | Conflict - Duplicate order number |
-| 500 | Internal Server Error - Unexpected error |
+| Code | Error Type | Cause |
+|---|---|---|
+| 200 | — | Success |
+| 201 | — | Order created |
+| 204 | — | Order deleted |
+| 400 | `BAD_REQUEST` | Validation failure, invalid param type, out-of-range page/limit, invalid sortBy, inverted date/amount range, invalid sort direction |
+| 400 | `VALIDATION_ERROR` | Bean validation failure on request body |
+| 404 | `NOT_FOUND` | Order not found |
+| 409 | `CONFLICT` | Duplicate order number or DB unique constraint violation |
+| 500 | `INTERNAL_SERVER_ERROR` | Unexpected server error |
 
-## Configuration
+### Handled Exception Types
 
-### Development Profile (Default)
+| Exception | HTTP Status |
+|---|---|
+| `OrderNotFoundException` | 404 |
+| `DuplicateOrderException` | 409 |
+| `DataIntegrityViolationException` | 409 |
+| `MethodArgumentNotValidException` | 400 |
+| `MethodArgumentTypeMismatchException` | 400 |
+| `IllegalArgumentException` | 400 |
+| `NoHandlerFoundException` | 404 |
+| `Exception` (fallback) | 500 |
 
-Uses in-memory H2 database with sample data initialization.
-
-```properties
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.datasource.url=jdbc:h2:mem:ordersdb
-```
-
-### Production Profile
-
-Uses MySQL database.
-
-```bash
-mvn spring-boot:run -Dspring-boot.run.arguments="--spring.profiles.active=prod"
-```
-
-Or set environment variable:
-```bash
-export SPRING_PROFILES_ACTIVE=prod
-mvn spring-boot:run
-```
-
-**MySQL Configuration** (`application-prod.properties`):
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/orders_db
-spring.datasource.username=root
-spring.datasource.password=password
-```
-
-## Database Schema
-
-### Orders Table
-```sql
-CREATE TABLE orders (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    order_number VARCHAR(50) UNIQUE NOT NULL,
-    customer_name VARCHAR(100) NOT NULL,
-    customer_email VARCHAR(100) NOT NULL,
-    customer_phone VARCHAR(20) NOT NULL,
-    total_amount DECIMAL(19,2) NOT NULL,
-    status VARCHAR(50) NOT NULL,
-    description VARCHAR(500),
-    created_at DATETIME NOT NULL,
-    updated_at DATETIME,
-    completed_at DATETIME
-);
-```
-
-### Order Items Table
-```sql
-CREATE TABLE order_items (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    order_id BIGINT NOT NULL,
-    product_name VARCHAR(100) NOT NULL,
-    quantity INT NOT NULL,
-    unit_price DECIMAL(19,2) NOT NULL,
-    total_price DECIMAL(19,2) NOT NULL,
-    description VARCHAR(500),
-    FOREIGN KEY (order_id) REFERENCES orders(id)
-);
-```
+---
 
 ## Pagination Details
 
-The API uses Spring Data's `Pageable` interface for pagination:
+- **Page numbering**: `GET /api/v1/orders` uses **1-indexed** pages (`page=1` is the first page)
+- **Offset calculation**: `offset = (page - 1) * limit`
+- **Limit bounds**: minimum 1, maximum 100
+- **Response `pageNumber`**: always 0-indexed (Spring Data internal representation)
 
-- **Default Page Size**: 10 records
-- **Maximum Page Size**: 100 records (configurable)
-- **Page Index**: 0-based (page 0 = first page)
-
-### Pagination Response Structure
-```json
-{
-  "content": [...],              // Array of items
-  "pageNumber": 0,               // Current page (0-based)
-  "pageSize": 10,                // Records per page
-  "totalElements": 50,           // Total records matching criteria
-  "totalPages": 5,               // Total pages available
-  "isLastPage": false,           // Is this the last page?
-  "isFirstPage": true,           // Is this the first page?
-  "hasNextPage": true,           // Are more pages available?
-  "hasPreviousPage": false       // Is there a previous page?
-}
 ```
+page=1, limit=10  →  offset=0,  pageNumber=0
+page=2, limit=10  →  offset=10, pageNumber=1
+page=3, limit=5   →  offset=10, pageNumber=2
+```
+
+---
 
 ## Validation Rules
 
 ### Order
-- **Order Number**: Required, Unique, Max 50 chars
-- **Customer Name**: Required, 1-100 chars
-- **Customer Email**: Required, Valid email format
-- **Customer Phone**: Required, 5-20 chars
-- **Total Amount**: Required, > 0.00
-- **Status**: Required, Valid enum value
-- **Description**: Optional, Max 500 chars
+
+| Field | Rule |
+|---|---|
+| `orderNumber` | Required, unique, max 50 chars |
+| `customerName` | Required, 1–100 chars |
+| `customerEmail` | Required, valid email format |
+| `customerPhone` | Required, 5–20 chars |
+| `totalAmount` | Required, > 0.00 |
+| `status` | Required, valid enum value |
+| `description` | Optional, max 500 chars |
 
 ### Order Item
-- **Product Name**: Required, 1-100 chars
-- **Quantity**: Required, ≥ 1
-- **Unit Price**: Required, > 0.00
-- **Total Price**: Required, > 0.00
-- **Description**: Optional, Max 500 chars
+
+| Field | Rule |
+|---|---|
+| `productName` | Required, 1–100 chars |
+| `quantity` | Required, ≥ 1 |
+| `unitPrice` | Required, > 0.00 |
+| `totalPrice` | Required, > 0.00 |
+| `description` | Optional, max 500 chars |
+
+### Query Parameter Guards
+
+| Parameter | Invalid → Response |
+|---|---|
+| `page < 1` | 400 "page must be at least 1" |
+| `limit < 1` | 400 "limit must be at least 1" |
+| `limit > 100` | 400 "limit must not exceed 100" |
+| `sortBy` not in whitelist | 400 "Invalid sortBy field: '...'" |
+| `sortDirection` not ASC/DESC | 400 |
+| `minAmount > maxAmount` | 400 "minAmount must not be greater than maxAmount" |
+| `startDate` after `endDate` | 400 "startDate must not be after endDate" |
+
+---
+
+## Database Schema
+
+### Orders Table (with indexes)
+
+```sql
+CREATE TABLE orders (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_number  VARCHAR(50)    UNIQUE NOT NULL,
+    customer_name VARCHAR(100)   NOT NULL,
+    customer_email VARCHAR(100)  NOT NULL,
+    customer_phone VARCHAR(20)   NOT NULL,
+    total_amount  DECIMAL(19,2)  NOT NULL,
+    status        VARCHAR(50)    NOT NULL,
+    description   VARCHAR(500),
+    created_at    DATETIME       NOT NULL,
+    updated_at    DATETIME,
+    completed_at  DATETIME,
+    INDEX idx_orders_status (status),
+    INDEX idx_orders_created_at (createdAt),
+    INDEX idx_orders_total_amount (totalAmount),
+    INDEX idx_orders_status_created_at (status, createdAt)
+);
+```
+
+### Order Items Table
+
+```sql
+CREATE TABLE order_items (
+    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_id     BIGINT         NOT NULL,
+    product_name VARCHAR(100)   NOT NULL,
+    quantity     INT            NOT NULL,
+    unit_price   DECIMAL(19,2)  NOT NULL,
+    total_price  DECIMAL(19,2)  NOT NULL,
+    description  VARCHAR(500),
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+```
+
+---
+
+## Configuration
+
+### Development (default)
+
+```properties
+spring.datasource.url=jdbc:h2:mem:ordersdb
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.h2.console.enabled=true
+```
+
+### Production
+
+```bash
+export SPRING_PROFILES_ACTIVE=prod
+```
+
+Key production settings:
+
+```properties
+spring.jpa.show-sql=false
+server.error.include-stacktrace=never
+spring.jackson.serialization.indent-output=false
+spring.datasource.hikari.maximum-pool-size=10
+```
+
+> **Security note**: Do not hardcode database credentials. Use environment variables or a secrets manager in production.
+
+---
+
+## Performance Notes
+
+- **DB indexes** on `status`, `createdAt`, `totalAmount`, and composite `(status, createdAt)` support all filter queries
+- **Lazy loading** on `OrderItem` → `Order` relationship avoids unnecessary joins on list queries
+- **Read-only transactions** (`@Transactional(readOnly = true)`) on all GET operations
+- **Offset pagination** is suitable up to tens of thousands of records; for very large datasets consider cursor-based pagination
+- **HikariCP** connection pool configured in production profile (max 10 connections)
+
+---
+
+## Security Notes
+
+- All JPQL queries use named parameters — no SQL injection risk
+- `sortBy` is validated against a whitelist before reaching the database layer
+- Stack traces are never exposed in production (`include-stacktrace=never`)
+- H2 console is dev-only and must be disabled in production
+
+---
 
 ## Testing
 
-### Run Tests
 ```bash
 mvn test
 ```
 
-### Sample cURL Commands
+80 tests across 3 test classes:
 
-**Create Order**:
-```bash
-curl -X POST http://localhost:8080/api/v1/orders \
-  -H "Content-Type: application/json" \
-  -d '{
-    "orderNumber": "ORD-006",
-    "customerName": "Test User",
-    "customerEmail": "test@example.com",
-    "customerPhone": "+1-555-0106",
-    "totalAmount": 199.99,
-    "status": "PENDING",
-    "description": "Test order"
-  }'
-```
-
-**Get All Orders**:
-```bash
-curl http://localhost:8080/api/v1/orders?page=0&size=10
-```
-
-**Search Orders**:
-```bash
-curl "http://localhost:8080/api/v1/orders/search?customerName=John&status=DELIVERED"
-```
-
-**Update Order Status**:
-```bash
-curl -X PATCH http://localhost:8080/api/v1/orders/1/status?status=DELIVERED
-```
-
-## Performance Considerations
-
-1. **Database Indexes**: Consider adding indexes on frequently filtered columns:
-   - `order_number` (unique)
-   - `status`
-   - `created_at`
-   - `customer_name`
-
-2. **Pagination**: Always use pagination for large datasets
-
-3. **Lazy Loading**: `OrderItem` uses lazy loading to reduce initial fetch size
-
-4. **Connection Pool**: Configured with HikariCP for optimal performance
-
-## Security Recommendations
-
-For production deployment:
-
-1. **Authentication/Authorization**: Add Spring Security with JWT tokens
-2. **HTTPS**: Enable SSL/TLS
-3. **Rate Limiting**: Implement API rate limiting
-4. **Input Sanitization**: Validate and sanitize all inputs
-5. **CORS**: Configure CORS if frontend is on different domain
-6. **API Keys**: Implement API key authentication
-
-Example Spring Security integration:
-```xml
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-security</artifactId>
-</dependency>
-```
-
-## Logging
-
-Logs are configured with different levels:
-
-- **DEBUG**: Detailed information (com.epam.orders)
-- **INFO**: General information (root)
-- **SQL Logs**: Enabled in development
-
-View logs with:
-```bash
-tail -f logs/application.log
-```
-
-## Troubleshooting
-
-### H2 Console Not Working
-- Verify `spring.h2.console.enabled=true`
-- Access at http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:mem:ordersdb`
-
-### Duplicate Order Number Error
-- Order numbers must be unique
-- Check existing orders before creating
-
-### Validation Errors
-- Check response message for specific field validation errors
-- Ensure all required fields are provided
-- Verify data types (e.g., BigDecimal for amounts)
-
-## Contributing
-
-1. Follow Java naming conventions
-2. Add unit tests for new features
-3. Maintain API documentation
-4. Use consistent code formatting
-
-## License
-
-This project is licensed under the Apache License 2.0 - see the LICENSE file for details.
-
-## Contact
-
-For questions or issues, please contact: orders@epam.com
-
-## Changelog
-
-### Version 1.0.0
-- Initial release with CRUD operations
-- Pagination support
-- Advanced filtering
-- Complete API documentation
-- Sample data initialization
+| Class | Tests | Coverage |
+|---|---|---|
+| `OrderControllerTest` | 60 | Defaults, pagination arithmetic, response metadata, all filter params, invalid pagination inputs, invalid filter inputs, range validation |
+| `OrderServiceImplTest` | 18 | All service methods including filter forwarding |
+| `OrdersApiApplicationTests` | 2 | Application context load |
 
 ---
 
-**Last Updated**: February 19, 2024  
-**API Version**: 1.0.0  
-**Java Version**: 17  
+## Sample cURL Commands
+
+```bash
+# Create order
+curl -X POST http://localhost:8080/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"orderNumber":"ORD-006","customerName":"Test User","customerEmail":"test@example.com","customerPhone":"+1-555-0106","totalAmount":199.99,"status":"PENDING"}'
+
+# Get first page (default)
+curl "http://localhost:8080/api/v1/orders"
+
+# Page 2, limit 5, sort by amount ascending
+curl "http://localhost:8080/api/v1/orders?page=2&limit=5&sortBy=totalAmount&sortDirection=ASC"
+
+# Filter by status + amount range
+curl "http://localhost:8080/api/v1/orders?status=PENDING&minAmount=50&maxAmount=300"
+
+# Filter by date range
+curl "http://localhost:8080/api/v1/orders?startDate=2025-01-01T00:00:00&endDate=2025-12-31T23:59:59"
+
+# Update status
+curl -X PATCH "http://localhost:8080/api/v1/orders/1/status?status=DELIVERED"
+
+# Delete order
+curl -X DELETE "http://localhost:8080/api/v1/orders/1"
+```
+
+---
+
+## Troubleshooting
+
+**H2 Console not working**
+- Verify `spring.h2.console.enabled=true` (dev profile only)
+- JDBC URL: `jdbc:h2:mem:ordersdb`, username: `sa`, password: *(empty)*
+
+**409 Conflict on create/update**
+- Order numbers must be unique across all orders
+
+**400 on sortBy**
+- Only these fields are allowed: `id`, `orderNumber`, `customerName`, `customerEmail`, `totalAmount`, `status`, `createdAt`, `updatedAt`, `completedAt`
+
+**400 on page/limit**
+- `page` must be ≥ 1; `limit` must be between 1 and 100
+
+---
+
+## Changelog
+
+### task4
+- Added `limit` parameter (replaces `size`), 1-indexed `page`, and offset calculation to `GET /orders`
+- Added filter parameters (`status`, `startDate`, `endDate`, `minAmount`, `maxAmount`) to `GET /orders`
+- Added `offset` field to `PageResponseDTO`
+- Added `sortBy` whitelist — invalid fields now return 400 instead of 500
+- Added input guards: `page < 1`, `limit < 1`, `limit > 100`, inverted ranges
+- Added guards to `GET /orders/search` (consistent with `GET /orders`)
+- Added DB indexes on `status`, `createdAt`, `totalAmount`, `(status, createdAt)`
+- Added `DataIntegrityViolationException` handler → 409
+- Added `MethodArgumentTypeMismatchException` handler → 400
+- Expanded test suite to 80 tests
+
+### 1.0.0
+- Initial release with CRUD operations, pagination, advanced filtering, API documentation, sample data
+
+---
+
+**API Version**: 1.0.0 (task4)
+**Java Version**: 17
 **Spring Boot Version**: 3.2.0
-=======
-# ai-assisted-dev
-This is a project for AI Assisted Development Task
->>>>>>> origin/main

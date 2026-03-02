@@ -14,6 +14,7 @@ public class PageResponseDTO<T> {
     private List<T> content;
     private int pageNumber;
     private int pageSize;
+    private long offset;
     private long totalElements;
     private int totalPages;
     private boolean isLastPage;
@@ -26,6 +27,7 @@ public class PageResponseDTO<T> {
                 .content(page.getContent())
                 .pageNumber(page.getNumber())
                 .pageSize(page.getSize())
+                .offset(page.getPageable().getOffset())
                 .totalElements(page.getTotalElements())
                 .totalPages(page.getTotalPages())
                 .isLastPage(page.isLast())

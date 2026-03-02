@@ -6,7 +6,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "orders")
+@Table(name = "orders", indexes = {
+        @Index(name = "idx_orders_status", columnList = "status"),
+        @Index(name = "idx_orders_created_at", columnList = "createdAt"),
+        @Index(name = "idx_orders_total_amount", columnList = "totalAmount"),
+        @Index(name = "idx_orders_status_created_at", columnList = "status, createdAt")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

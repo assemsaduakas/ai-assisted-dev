@@ -25,12 +25,18 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/orders")
 @Tag(name = "Order Management", description = "API for managing orders with pagination and filtering")
 @Slf4j
 public class OrderController {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "orderNumber", "customerName", "customerEmail",
+            "totalAmount", "status", "createdAt", "updatedAt", "completedAt"
+    );
 
     private final OrderService orderService;
 
@@ -79,27 +85,64 @@ public class OrderController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all orders with pagination",
-            description = "Retrieves all orders with pagination support. Use 'page' and 'size' parameters for pagination.")
+    @Operation(summary = "Get all orders with pagination and filtering",
+            description = "Retrieves orders with pagination (page 1-indexed, limit max 100) and optional filters: status, dateRange (startDate/endDate), amount (minAmount/maxAmount). Response includes offset = (page-1)*limit.")
     @ApiResponse(responseCode = "200", description = "List of orders",
             content = @Content(schema = @Schema(implementation = PageResponseDTO.class)))
     public ResponseEntity<PageResponseDTO<OrderDTO>> getAllOrders(
-            @Parameter(description = "Page number (0-indexed)", example = "0")
-            @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Page size", example = "10")
-            @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "Page number (1-indexed)", example = "1")
+            @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "Page size (max 100)", example = "10")
+            @RequestParam(defaultValue = "10") int limit,
             @Parameter(description = "Sort by field", example = "createdAt")
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "Sort direction", example = "DESC")
-            @RequestParam(defaultValue = "DESC") String sortDirection) {
+            @RequestParam(defaultValue = "DESC") String sortDirection,
+            @Parameter(description = "Filter by order status")
+            @RequestParam(required = false) OrderStatus status,
+            @Parameter(description = "Filter orders created on or after this date (ISO format)", example = "2025-01-01T00:00:00")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @Parameter(description = "Filter orders created on or before this date (ISO format)", example = "2026-01-01T00:00:00")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @Parameter(description = "Minimum total amount filter", example = "10.00")
+            @RequestParam(required = false) BigDecimal minAmount,
+            @Parameter(description = "Maximum total amount filter", example = "500.00")
+            @RequestParam(required = false) BigDecimal maxAmount) {
 
-        log.info("GET /api/v1/orders - Fetching all orders. Page: {}, Size: {}, SortBy: {}, Direction: {}",
-                page, size, sortBy, sortDirection);
+        if (page < 1) {
+            throw new IllegalArgumentException("page must be at least 1");
+        }
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be at least 1");
+        }
+        if (limit > 100) {
+            throw new IllegalArgumentException("limit must not exceed 100");
+        }
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sortBy field: '" + sortBy + "'. Allowed: " + ALLOWED_SORT_FIELDS);
+        }
+        if (minAmount != null && maxAmount != null && minAmount.compareTo(maxAmount) > 0) {
+            throw new IllegalArgumentException("minAmount must not be greater than maxAmount");
+        }
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("startDate must not be after endDate");
+        }
+
+        log.info("GET /api/v1/orders - Fetching orders. Page: {}, Limit: {}, SortBy: {}, Direction: {}, Status: {}, StartDate: {}, EndDate: {}, MinAmount: {}, MaxAmount: {}",
+                page, limit, sortBy, sortDirection, status, startDate, endDate, minAmount, maxAmount);
 
         Sort.Direction direction = Sort.Direction.fromString(sortDirection);
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by(direction, sortBy));
 
-        Page<OrderDTO> orders = orderService.getAllOrders(pageable);
+        OrderFilter filter = OrderFilter.builder()
+                .status(status)
+                .startDate(startDate)
+                .endDate(endDate)
+                .minAmount(minAmount)
+                .maxAmount(maxAmount)
+                .build();
+
+        Page<OrderDTO> orders = orderService.filterOrders(filter, pageable);
         return ResponseEntity.ok(PageResponseDTO.fromPage(orders));
     }
 
@@ -131,6 +174,25 @@ public class OrderController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "Sort direction", example = "DESC")
             @RequestParam(defaultValue = "DESC") String sortDirection) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException("page must not be negative");
+        }
+        if (size < 1) {
+            throw new IllegalArgumentException("size must be at least 1");
+        }
+        if (size > 100) {
+            throw new IllegalArgumentException("size must not exceed 100");
+        }
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sortBy field: '" + sortBy + "'. Allowed: " + ALLOWED_SORT_FIELDS);
+        }
+        if (minAmount != null && maxAmount != null && minAmount.compareTo(maxAmount) > 0) {
+            throw new IllegalArgumentException("minAmount must not be greater than maxAmount");
+        }
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("startDate must not be after endDate");
+        }
 
         log.info("GET /api/v1/orders/search - Filtering orders with criteria");
 
