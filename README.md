@@ -1,3 +1,4 @@
+
 # Orders Management REST API
 
 A comprehensive REST API for managing orders with pagination, filtering, and full CRUD operations. Built with Spring Boot 3.2, Java 17, and modern Java technologies.
@@ -540,3 +541,7 @@ For questions or issues, please contact: orders@epam.com
 **API Version**: 1.0.0  
 **Java Version**: 17  
 **Spring Boot Version**: 3.2.0
+=======
+# ai-assisted-dev
+This is a project for AI Assisted Development Task
+>>>>>>> origin/main
